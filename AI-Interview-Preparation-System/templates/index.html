@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero">
+    <span class="emoji">🤖</span>
+    <h1>AI Interview Preparation System</h1>
+    <p>Practice mock interviews with AI, get instant feedback, improve your skills, and land your dream job!</p>
+    {% if session.get('user_id') %}
+        <a href="/select-interview" class="btn btn-white btn-lg">🎯 Start Interview</a>
+    {% else %}
+        <a href="/register" class="btn btn-white btn-lg">🚀 Get Started Free</a>
+    {% endif %}
+</section>
+
+<!-- FEATURES -->
+<div class="container">
+    <h2 class="section-title" style="text-align:center; margin-top:20px;">✨ Features</h2>
+    <div class="features-grid">
+        <div class="card" style="text-align:center;">
+            <div class="card-icon">🎯</div>
+            <h3>Role-Specific Questions</h3>
+            <p>Get interview questions tailored to your target job role - Software Developer, Data Analyst, Marketing Manager, and more!</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <div class="card-icon">🤖</div>
+            <h3>AI-Powered Evaluation</h3>
+            <p>Google Gemini AI evaluates your answers and provides detailed scoring with strengths, weaknesses, and ideal answers.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <div class="card-icon">📊</div>
+            <h3>Detailed Feedback</h3>
+            <p>Get comprehensive feedback after each question including score, improvement tips, and sample answers.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <div class="card-icon">📈</div>
+            <h3>Track Progress</h3>
+            <p>Monitor your improvement over time with visual charts and detailed interview history.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <div class="card-icon">⚡</div>
+            <h3>Multiple Difficulty Levels</h3>
+            <p>Choose from Easy, Medium, or Hard difficulty to match your experience level and preparation needs.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <div class="card-icon">📝</div>
+            <h3>Interview Categories</h3>
+            <p>Practice Technical, Behavioral, HR, or Mixed questions to prepare for every aspect of the interview.</p>
+        </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <h2 class="section-title" style="text-align:center; margin-top:50px;">🔄 How It Works</h2>
+    <div class="features-grid" style="max-width:900px; margin: 0 auto;">
+        <div class="card" style="text-align:center; border-top: 4px solid #4361ee;">
+            <div class="card-icon">1️⃣</div>
+            <h3>Choose Your Role</h3>
+            <p>Select your target job role, difficulty level, and question category.</p>
+        </div>
+        <div class="card" style="text-align:center; border-top: 4px solid #7209b7;">
+            <div class="card-icon">2️⃣</div>
+            <h3>Answer Questions</h3>
+            <p>AI generates relevant questions. Type your best answer for each one.</p>
+        </div>
+        <div class="card" style="text-align:center; border-top: 4px solid #06d6a0;">
+            <div class="card-icon">3️⃣</div>
+            <h3>Get AI Feedback</h3>
+            <p>Receive instant scoring, detailed feedback, and improvement tips.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

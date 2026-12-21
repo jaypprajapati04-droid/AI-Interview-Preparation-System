@@ -1,0 +1,2 @@
+terminal 1=llama-server -m "models\Qwen3-4B-Q4_K_M.gguf" --host 127.0.0.1 --port 8080 --jinja
+terminal 2=python app.python

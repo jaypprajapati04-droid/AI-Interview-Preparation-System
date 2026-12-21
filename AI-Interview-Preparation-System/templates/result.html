@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Safe local calculations to prevent comparisons against NoneType -->
+    {% set perc = (percentage or 0) | round(1) %}
+    {% set safe_difficulty = (difficulty or 'medium') | capitalize %}
+    {% set safe_role = job_role or 'Candidate' %}
+
+    <!-- Result Header -->
+    <div class="result-header">
+        <h2>🎯 Interview Complete!</h2>
+        <p style="color:#6c757d;">{{ safe_role }} | {{ safe_difficulty }} Difficulty</p>
+
+        <div class="result-score
+            {% if perc >= 70 %}grade-excellent
+            {% elif perc >= 50 %}grade-good
+            {% elif perc >= 30 %}grade-average
+            {% else %}grade-poor{% endif %}">
+            {{ perc }}%
+        </div>
+
+        <div class="result-grade
+            {% if perc >= 70 %}grade-excellent
+            {% elif perc >= 50 %}grade-good
+            {% elif perc >= 30 %}grade-average
+            {% else %}grade-poor{% endif %}">
+            {% if perc >= 80 %}🌟 Excellent Performance!
+            {% elif perc >= 60 %}👍 Good Performance!
+            {% elif perc >= 40 %}💪 Average - Keep Practicing!
+            {% else %}📚 Needs Improvement
+            {% endif %}
+        </div>
+
+        <p style="margin-top:15px; color:#6c757d;">
+            Score: {{ (total_score or 0) | round(1) }} / {{ (max_score or 10) | round(1) }} | Questions: {{ responses | length if responses else 0 }}
+        </p>
+    </div>
+
+    <!-- Overall AI Feedback -->
+    {% if overall_feedback and overall_feedback is mapping %}
+    <div class="overall-card">
+        <h3>🤖 AI Overall Assessment</h3>
+
+        {% if overall_feedback.summary %}
+            <p style="font-size:1.1rem; line-height:1.7; margin-bottom:20px;">{{ overall_feedback.summary }}</p>
+        {% endif %}
+
+        <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+            {% if overall_feedback.top_strengths %}
+            <div class="feedback-section strengths-section">
+                <h4>✅ Top Strengths</h4>
+                <ul class="feedback-list">
+                    {% for s in overall_feedback.top_strengths %}
+                        <li>{{ s }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if overall_feedback.areas_to_improve %}
+            <div class="feedback-section weaknesses-section">
+                <h4>⚠️ Areas to Improve</h4>
+                <ul class="feedback-list">
+                    {% for a in overall_feedback.areas_to_improve %}
+                        <li>{{ a }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if overall_feedback.preparation_tips %}
+            <div class="feedback-section tips-section">
+                <h4>📌 Preparation Tips</h4>
+                <ul class="feedback-list">
+                    {% for t in overall_feedback.preparation_tips %}
+                        <li>{{ t }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if overall_feedback.recommended_topics_to_study %}
+            <div class="feedback-section ideal-section">
+                <h4>📚 Topics to Study</h4>
+                <ul class="feedback-list">
+                    {% for topic in overall_feedback.recommended_topics_to_study %}
+                        <li>{{ topic }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Individual Responses -->
+    <h2 class="section-title">📝 Question-by-Question Review</h2>
+
+    {% for r in responses %}
+    <div class="response-card">
+        {% set r_feedback = r.feedback if r.feedback and r.feedback is mapping else {} %}
+        {% set r_score = (r_feedback.score or r.score or 0) | int %}
+        
+        <div class="question-header">
+            <h4>Q{{ loop.index }}. {{ r.question or 'N/A' }}</h4>
+            <span class="score-badge
+                {% if r_score >= 7 %}perc-high
+                {% elif r_score >= 4 %}perc-medium
+                {% else %}perc-low{% endif %}">
+                {{ r_score }}/10
+            </span>
+        </div>
+
+        <div style="margin-bottom:15px;">
+            <strong>Your Answer:</strong>
+            <p style="background:#f8f9fa; padding:15px; border-radius:8px; margin-top:8px; line-height:1.7; white-space: pre-wrap;">
+                {{ r.answer or r.user_answer or 'No answer provided.' }}
+            </p>
+        </div>
+
+        {% if r_feedback.strengths %}
+        <div style="margin-bottom:10px;">
+            <strong style="color:#2e7d32;">✅ Strengths:</strong>
+            <ul style="margin-top:5px;">
+                {% for s in r_feedback.strengths %}
+                    <li>{{ s }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if r_feedback.weaknesses %}
+        <div style="margin-bottom:10px;">
+            <strong style="color:#e65100;">⚠️ Weaknesses:</strong>
+            <ul style="margin-top:5px;">
+                {% for w in r_feedback.weaknesses %}
+                    <li>{{ w }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if r_feedback.ideal_answer %}
+        <div style="margin-bottom:10px;">
+            <strong style="color:#1565c0;">💡 Ideal Answer:</strong>
+            <p style="background:#e3f2fd; padding:12px; border-radius:8px; margin-top:5px; line-height:1.6;">
+                {{ r_feedback.ideal_answer }}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No answers recorded during this session.</p>
+    </div>
+    {% endfor %}
+
+    <!-- Action Buttons -->
+    <div style="text-align:center; margin: 30px 0;">
+        <a href="/select-interview" class="btn btn-primary btn-lg">🔄 Practice Again</a>
+        <a href="/dashboard" class="btn btn-outline btn-lg" style="margin-left:15px;">📊 Dashboard</a>
+    </div>
+</div>
+{% endblock %}

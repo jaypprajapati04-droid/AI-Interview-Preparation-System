@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Header -->
+    <div class="result-header">
+        <h2>📋 Interview Details</h2>
+        <p style="color:#6c757d;">
+            {{ interview.job_role or 'General Role' }} | 
+            {{ (interview.difficulty or 'medium') | capitalize }} |
+            {% if interview.date %}
+                {{ interview.date.strftime('%d %b %Y, %I:%M %p') }}
+            {% else %}
+                Recent
+            {% endif %}
+        </p>
+
+        <!-- Safe Percentage Calculation -->
+        {% set perc = (interview.percentage or 0) | round(1) %}
+        <div class="result-score
+            {% if perc >= 70 %}grade-excellent
+            {% elif perc >= 50 %}grade-good
+            {% elif perc >= 30 %}grade-average
+            {% else %}grade-poor{% endif %}">
+            {{ perc }}%
+        </div>
+
+        <p style="margin-top:10px; color:#6c757d;">
+            Score: {{ (interview.total_score or 0) | round(1) }} / {{ (interview.max_score or (interview.total_questions * 10) or 50) | round(1) }}
+        </p>
+    </div>
+
+    <!-- Overall Feedback -->
+    {% if overall_feedback and overall_feedback.summary %}
+    <div class="overall-card">
+        <h3>🤖 AI Assessment</h3>
+        <p style="line-height:1.7;">{{ overall_feedback.summary }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Responses -->
+    <h2 class="section-title">📝 Questions & Answers</h2>
+
+    {% for r in responses %}
+    <div class="response-card">
+        <div class="question-header">
+            <h4>Q{{ r.question_number or loop.index }}. {{ r.question }}</h4>
+            {% set q_score = (r.score or 0) | round(1) %}
+            <span class="score-badge
+                {% if q_score >= 7 %}perc-high
+                {% elif q_score >= 4 %}perc-medium
+                {% else %}perc-low{% endif %}">
+                {{ q_score }}/10
+            </span>
+        </div>
+
+        <div style="margin-bottom:15px;">
+            <strong>Your Answer:</strong>
+            <p style="background:#f8f9fa; padding:15px; border-radius:8px; margin-top:8px; line-height:1.7; white-space: pre-wrap;">
+                {{ r.user_answer or 'No answer provided.' }}
+            </p>
+        </div>
+
+        {% if r.feedback and r.feedback is mapping %}
+            {% if r.feedback.strengths %}
+            <div style="margin-bottom:10px;">
+                <strong style="color:#2e7d32;">✅ Strengths:</strong>
+                <ul style="margin-top: 5px;">
+                    {% for s in r.feedback.strengths %}
+                        <li>{{ s }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if r.feedback.weaknesses %}
+            <div style="margin-bottom:10px;">
+                <strong style="color:#e65100;">⚠️ Weaknesses:</strong>
+                <ul style="margin-top: 5px;">
+                    {% for w in r.feedback.weaknesses %}
+                        <li>{{ w }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if r.feedback.ideal_answer %}
+            <div>
+                <strong style="color:#1565c0;">💡 Ideal Answer:</strong>
+                <p style="background:#e3f2fd; padding:12px; border-radius:8px; margin-top:5px; line-height:1.6;">
+                    {{ r.feedback.ideal_answer }}
+                </p>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No questions recorded for this interview session.</p>
+    </div>
+    {% endfor %}
+
+    <div style="text-align:center; margin:30px 0;">
+        <a href="/history" class="btn btn-outline">⬅️ Back to History</a>
+        <a href="/select-interview" class="btn btn-primary" style="margin-left:15px;">🔄 New Interview</a>
+    </div>
+</div>
+{% endblock %}

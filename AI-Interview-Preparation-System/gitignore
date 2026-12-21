@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Database and local data
+instance/
+*.db
+
+# Large model file (download separately)
+models/*.gguf

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="setup-container">
+    <div class="form-container" style="max-width:650px;">
+        <h2>🎯 Setup Your Interview</h2>
+        <form method="POST" action="/start-interview" onsubmit="return showFormLoading(this.querySelector('button[type=submit]'))">
+
+            <!-- Job Role -->
+            <div class="form-group">
+                <label for="job_role">Job Role / Position</label>
+                <input type="text" id="job_role" name="job_role" class="form-control"
+                       placeholder="e.g., Python Developer, Data Analyst..." required>
+                <div class="role-suggestions">
+                    <span class="role-tag">Python Developer</span>
+                    <span class="role-tag">Web Developer</span>
+                    <span class="role-tag">Data Analyst</span>
+                    <span class="role-tag">Java Developer</span>
+                    <span class="role-tag">Software Engineer</span>
+                    <span class="role-tag">Frontend Developer</span>
+                    <span class="role-tag">Backend Developer</span>
+                    <span class="role-tag">DevOps Engineer</span>
+                    <span class="role-tag">UI/UX Designer</span>
+                    <span class="role-tag">Digital Marketing</span>
+                    <span class="role-tag">Project Manager</span>
+                    <span class="role-tag">Business Analyst</span>
+                    <span class="role-tag">HR Manager</span>
+                    <span class="role-tag">Accountant</span>
+                    <span class="role-tag">Teacher</span>
+                </div>
+            </div>
+
+            <!-- Difficulty -->
+            <div class="form-group">
+                <label for="difficulty">Difficulty Level</label>
+                <select id="difficulty" name="difficulty" class="form-control" required>
+                    <option value="easy">🟢 Easy (Fresher / Entry Level)</option>
+                    <option value="medium" selected>🟡 Medium (1-3 Years Experience)</option>
+                    <option value="hard">🔴 Hard (Senior / Expert Level)</option>
+                </select>
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+                <label for="category">Question Category</label>
+                <select id="category" name="category" class="form-control" required>
+                    <option value="mixed" selected>🔀 Mixed (All Types)</option>
+                    <option value="technical">💻 Technical Only</option>
+                    <option value="behavioral">🧠 Behavioral Only</option>
+                    <option value="hr">👔 HR / General Only</option>
+                </select>
+            </div>
+
+            <!-- Number of Questions -->
+            <div class="form-group">
+                <label for="num_questions">Number of Questions</label>
+                <select id="num_questions" name="num_questions" class="form-control" required>
+                    <option value="3">3 Questions (Quick Practice)</option>
+                    <option value="5" selected>5 Questions (Standard)</option>
+                    <option value="8">8 Questions (Thorough)</option>
+                    <option value="10">10 Questions (Full Interview)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:10px;">
+                🚀 Start Interview
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

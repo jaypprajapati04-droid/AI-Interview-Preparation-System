@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+.askai-layout {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.askai-sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    max-height: 82vh;
+    overflow-y: auto;
+    position: sticky;
+    top: 90px;
+}
+
+.btn-new-chat {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: var(--gradient);
+    color: var(--white) !important;
+    font-weight: 600;
+    padding: 10px;
+    border-radius: 25px;
+    text-decoration: none;
+    margin-bottom: 15px;
+    transition: var(--transition);
+}
+
+.btn-new-chat:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.sidebar-heading {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.history-card-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    background: var(--light);
+    border: 1px solid transparent;
+    transition: var(--transition);
+}
+
+.history-card-item:hover {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+}
+
+.history-card-item.active {
+    background: #e0e7ff;
+    border-color: var(--primary);
+    font-weight: 600;
+}
+
+.history-text-link {
+    color: var(--dark) !important;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+    margin-right: 6px;
+}
+
+.btn-delete-hist {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 0.85rem;
+    opacity: 0.6;
+    padding: 2px 4px;
+    transition: var(--transition);
+}
+
+.btn-delete-hist:hover {
+    opacity: 1;
+}
+
+.askai-main {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    .askai-layout { flex-direction: column; }
+    .askai-sidebar {
+        width: 100%;
+        max-height: 220px;
+        position: static;
+    }
+}
+</style>
+
+<div class="askai-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="askai-sidebar">
+        <a href="{{ url_for('ask_ai') }}" class="btn-new-chat">➕ New Question</a>
+        <div class="sidebar-heading">Past Questions</div>
+
+        {% if history_list %}
+            {% for item in history_list %}
+                <div class="history-card-item {% if active_history_id == item.id %}active{% endif %}">
+                    <a href="{{ url_for('ask_ai', history_id=item.id) }}" class="history-text-link" title="{{ item.question }}">
+                        💬 {{ item.question }}
+                    </a>
+                    <form method="POST" action="{{ url_for('delete_ask_ai_history', history_id=item.id) }}" style="margin:0;" onsubmit="return confirm('Delete this history item?');">
+                        <button type="submit" class="btn-delete-hist" title="Delete">🗑</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="font-size: 0.85rem; color: var(--gray); text-align: center; margin-top: 15px;">No saved history yet.</p>
+        {% endif %}
+    </aside>
+
+    <!-- RIGHT MAIN AREA -->
+    <main class="askai-main">
+        <div class="result-header" style="margin-bottom: 25px;">
+            <h2>🤖 Ask AI (Interview Tutor)</h2>
+            <p style="color: var(--gray);">
+                Ask any question yourself, and the AI will generate the perfect 10/10 answer and strategy!
+            </p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="card" style="margin-bottom: 30px;">
+            <form method="POST" action="{{ url_for('ask_ai') }}">
+                <div class="form-group">
+                    <label for="question"><strong>🎯 Your Interview Question:</strong></label>
+                    <textarea id="question" name="question" class="form-control" rows="3" 
+                              placeholder="e.g., Explain SQL vs NoSQL? OR Tell me about yourself." required>{{ question or '' }}</textarea>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="job_role">Target Role</label>
+                        <input type="text" id="job_role" name="job_role" class="form-control" 
+                               placeholder="e.g., Python Developer" value="{{ job_role or 'Software Developer' }}">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="experience_level">Experience Level</label>
+                        <select id="experience_level" name="experience_level" class="form-control">
+                            <option value="Fresher" {% if experience_level == 'Fresher' %}selected{% endif %}>Fresher / Entry-Level</option>
+                            <option value="Mid-Level (2-4 Years)" {% if experience_level == 'Mid-Level (2-4 Years)' %}selected{% endif %}>Mid-Level (2-4 Years)</option>
+                            <option value="Senior (5+ Years)" {% if experience_level == 'Senior (5+ Years)' %}selected{% endif %}>Senior (5+ Years)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                    💡 Generate Best Answer
+                </button>
+            </form>
+        </div>
+
+        <!-- Result -->
+        {% if result %}
+        <div class="overall-card" style="border-top: 4px solid var(--primary);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3>🌟 AI Model Answer (10/10)</h3>
+                <button class="btn btn-sm btn-outline" type="button" onclick="copyModelAnswer()">📋 Copy</button>
+            </div>
+
+            <p id="modelAnswerText" style="background: var(--light); padding: 20px; border-radius: 8px; font-size: 1.05rem; line-height: 1.8; border-left: 4px solid var(--primary); white-space: pre-wrap;">{{ result.model_answer }}</p>
+
+            <div class="features-grid" style="margin-top: 25px;">
+                {% if result.key_points %}
+                <div class="feedback-section strengths-section">
+                    <h4>🎯 Key Points to Highlight</h4>
+                    <ul class="feedback-list">
+                        {% for kp in result.key_points %}<li>{{ kp }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if result.mistakes_to_avoid %}
+                <div class="feedback-section weaknesses-section">
+                    <h4>⚠️ Common Mistakes to Avoid</h4>
+                    <ul class="feedback-list">
+                        {% for m in result.mistakes_to_avoid %}<li>{{ m }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if result.potential_followups %}
+            <div class="feedback-section tips-section" style="margin-top: 20px;">
+                <h4>❓ Questions the Interviewer Might Ask Next</h4>
+                <ul class="feedback-list">
+                    {% for f in result.potential_followups %}<li>{{ f }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<script>
+function copyModelAnswer() {
+    const text = document.getElementById('modelAnswerText').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Model answer copied to clipboard!');
+    });
+}
+</script>
+{% endblock %}

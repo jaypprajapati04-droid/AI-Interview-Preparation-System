@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h1 class="section-title">📋 Interview History</h1>
+
+    {% if interviews %}
+        <div class="history-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Job Role</th>
+                        <th>Difficulty</th>
+                        <th>Category</th>
+                        <th>Questions</th>
+                        <th>Score</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in interviews %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            {% if i.date %}
+                                {{ i.date.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ i.job_role or 'General Interview' }}</strong></td>
+                        <td>
+                            {% set diff = i.difficulty or 'medium' %}
+                            {% if diff == 'easy' %}🟢
+                            {% elif diff == 'medium' %}🟡
+                            {% else %}🔴{% endif %}
+                            {{ diff | capitalize }}
+                        </td>
+                        <td>{{ (i.category or 'mixed') | capitalize }}</td>
+                        <td>{{ i.total_questions or 0 }}</td>
+                        <td>
+                            <!-- Safe Calculation with Defaults to avoid NoneType comparison errors -->
+                            {% set perc = (i.percentage or 0) | round(1) %}
+                            <span class="percentage-badge
+                                {% if perc >= 70 %}perc-high
+                                {% elif perc >= 40 %}perc-medium
+                                {% else %}perc-low{% endif %}">
+                                {{ perc }}%
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/history/{{ i.id }}" class="btn btn-sm btn-outline">View Details</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h3>No interview history yet!</h3>
+            <p>Complete your first mock interview to see it here.</p>
+            <a href="/select-interview" class="btn btn-primary" style="margin-top:15px;">Start Interview 🚀</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
